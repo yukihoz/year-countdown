@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今年が終わるまであと何日？</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --accent: #3498db;
+      --accent-2: #2d7cb4;
+      --text: #0f172a;
+      --muted: #5a6678;
+      --grid: #d9e9f8;
+      --shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "IBM Plex Sans", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    main {
+      position: relative;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 64px 18px 64px;
+    }
+
+    header.hero {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 32px 22px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid #d3e6fa;
+      background: #f7fbff;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e7f3ff;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    h1 {
+      margin: 20px 0 14px;
+      font-size: clamp(44px, 8vw, 60px);
+      letter-spacing: 0.14em;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 26px;
+    }
+
+    .counter {
+      padding: 18px 16px;
+      border-radius: 14px;
+      border: 1px solid #d3e6fa;
+      background: #f7fbff;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+      display: grid;
+      gap: 6px;
+    }
+
+    .big-number {
+      font-size: clamp(54px, 10vw, 86px);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--accent);
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+    }
+
+    .progress {
+      display: grid;
+      gap: 10px;
+      margin: 12px 0 6px;
+    }
+
+    .progress-track {
+      position: relative;
+      height: 14px;
+      border-radius: 999px;
+      background: #e5f0fb;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      transition: width 0.6s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: #e7f3ff;
+      color: var(--text);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      margin-top: 8px;
+    }
+
+    .icon-scatter {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .pixel-icon {
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      background-size: contain;
+      background-repeat: no-repeat;
+      opacity: 0.08;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.08));
+      animation: float 12s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px) scale(1); opacity: 0.1; }
+      50% { transform: translateY(-8px) scale(1.02); opacity: 0.16; }
+      100% { transform: translateY(0px) scale(1); opacity: 0.1; }
+    }
+
+    footer {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      main {
+        padding: 48px 16px 56px;
+      }
+
+      h1 {
+        font-size: clamp(32px, 8vw, 48px);
+      }
+
+      .big-number {
+        font-size: clamp(48px, 16vw, 72px);
+      }
+    }
+  </style>
+</head>
+  <body>
+    <main>
+      <div class="icon-scatter" aria-hidden="true"></div>
+
+      <header class="hero">
+        <span class="eyebrow">YEAR COUNTDOWN</span>
+        <h1>今年が終わるまであと</h1>
+
+        <div class="counter-grid">
+          <div class="counter">
+            <div class="big-number" id="days-remaining">--</div>
+            <div class="label">日</div>
+          </div>
+          <div class="counter">
+            <div class="big-number" id="hours-remaining">--</div>
+            <div class="label">時間</div>
+          </div>
+          <div class="counter">
+            <div class="big-number" id="minutes-remaining">--</div>
+            <div class="label">分</div>
+          </div>
+        </div>
+
+        <div class="progress">
+          <div class="progress-track">
+            <div class="progress-bar" id="year-progress"></div>
+          </div>
+          <div class="progress-meta">
+            <span>消化済み <strong id="elapsed-percent">--%</strong></span>
+            <span>残り <strong id="remaining-percent">--%</strong></span>
+          </div>
+        </div>
+
+        <div class="pill" id="today-label">--</div>
+      </header>
+
+      <footer>
+        毎分更新 / ブラウザを開くだけで今年の残り時間が分かります。
+      </footer>
+    </main>
+
+  <script>
+    const palette = {
+      '.': 'transparent',
+      b: '#dbeafe',
+      w: '#ffffff',
+      p: '#c7ddf8',
+      g: '#b5cff5',
+      d: '#9fc1f0',
+      u: '#81b1ec',
+      h: '#e0ecfb',
+      y: '#3498db',
+      r: '#2d7cb4',
+      o: '#a8cffa',
+      k: '#8bbde9'
+    };
+
+    const monthlyIcons = [
+      { month: 1, name: 'snow', grid: [
+        '...b....',
+        '..bbb...',
+        '.bbbbw..',
+        'bbbbbbb.',
+        '.bbbbw..',
+        '..bbb...',
+        '...b....',
+        '..b.b...'
+      ]},
+      { month: 2, name: 'plum', grid: [
+        '..p.p...',
+        '.ppppp..',
+        'ppppppp.',
+        'ppppppp.',
+        '.ppppp..',
+        '..ppp...',
+        '..g.g...',
+        '..g.g...'
+      ]},
+      { month: 3, name: 'sprout', grid: [
+        '...g....',
+        '..ggg...',
+        '.ggggg..',
+        '..ggg...',
+        '...g....',
+        '..ggg...',
+        '.g.gg...',
+        '..g.g...'
+      ]},
+      { month: 4, name: 'sakura', grid: [
+        '...p....',
+        '..ppp...',
+        '.ppppp..',
+        'ppppppp.',
+        '.ppppp..',
+        '..ppp...',
+        '.b.pp...',
+        '..b.....'
+      ]},
+      { month: 5, name: 'leaf', grid: [
+        '...g....',
+        '..ggg...',
+        '.ggggg..',
+        '..ggg...',
+        '...g.g..',
+        '..gggg..',
+        '...g....',
+        '...g....'
+      ]},
+      { month: 6, name: 'umbrella', grid: [
+        '..uuu...',
+        '.uuuuu..',
+        'uuuuuuu.',
+        '.uuuuu..',
+        '...u....',
+        '...u....',
+        '...h....',
+        '...h....'
+      ]},
+      { month: 7, name: 'sun', grid: [
+        '...y....',
+        '..yyy...',
+        '.yyyyy..',
+        'yyyyyyy.',
+        '.yyyyy..',
+        '..yyy...',
+        '.y.y.y..',
+        '...y....'
+      ]},
+      { month: 8, name: 'fireworks', grid: [
+        '...y....',
+        '..ryr...',
+        '.rbybr..',
+        '..byb...',
+        '.rbybr..',
+        '..ryr...',
+        '...y....',
+        '..b..b..'
+      ]},
+      { month: 9, name: 'moon', grid: [
+        '...y....',
+        '..yyy...',
+        '.yyyyy..',
+        '.yyyyy..',
+        '.yyyyy..',
+        '..yyy...',
+        '...y....',
+        '..kkk...'
+      ]},
+      { month: 10, name: 'pumpkin', grid: [
+        '..ooo...',
+        '.ooooo..',
+        'ooooooo.',
+        'ooooooo.',
+        'ooooooo.',
+        '.ooooo..',
+        '..ooo...',
+        '...g....'
+      ]},
+      { month: 11, name: 'maple', grid: [
+        '...r....',
+        '..rrr...',
+        '.rrrrr..',
+        'rrrrrrr.',
+        '.rrrrr..',
+        '..rrr...',
+        '..r.r...',
+        '...r....'
+      ]},
+      { month: 12, name: 'tree', grid: [
+        '...y....',
+        '...g....',
+        '..ggg...',
+        '.ggggg..',
+        '..ggg...',
+        '..ggg...',
+        '.ggggg..',
+        '...h....'
+      ]}
+    ];
+
+    function createDataUriFromGrid(grid) {
+      const width = Math.max(...grid.map((row) => row.length));
+      const height = grid.length;
+      const rects = [];
+
+      grid.forEach((row, y) => {
+        [...row].forEach((cell, x) => {
+          if (cell === '.') return;
+          const fill = palette[cell] || '#ffffff';
+          rects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${fill}" />`);
+        });
+      });
+
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${width} ${height}' shape-rendering='crispEdges'>${rects.join('')}</svg>`;
+      return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    }
+
+    function getRemainingDays() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 1);
+      const end = new Date(now.getFullYear() + 1, 0, 1);
+      const diffMs = end - now;
+      const dayMs = 1000 * 60 * 60 * 24;
+      const hourMs = 1000 * 60 * 60;
+      const minuteMs = 1000 * 60;
+
+      const remainingDays = Math.ceil(diffMs / dayMs);
+      const remainingHours = Math.floor((diffMs % dayMs) / hourMs);
+      const remainingMinutes = Math.floor((diffMs % hourMs) / minuteMs);
+      const elapsedRate = ((now - start) / (end - start)) * 100;
+
+      return {
+        remainingDays,
+        remainingHours,
+        remainingMinutes,
+        elapsedPercent: Math.max(0, Math.min(100, elapsedRate)),
+        remainingPercent: Math.max(0, Math.min(100, 100 - elapsedRate)),
+        now,
+        end
+      };
+    }
+
+    function renderCounters() {
+      const data = getRemainingDays();
+      document.getElementById('days-remaining').textContent = data.remainingDays;
+      document.getElementById('hours-remaining').textContent = data.remainingHours;
+      document.getElementById('minutes-remaining').textContent = data.remainingMinutes;
+      document.getElementById('elapsed-percent').textContent = data.elapsedPercent.toFixed(1) + '%';
+      document.getElementById('remaining-percent').textContent = data.remainingPercent.toFixed(1) + '%';
+      document.getElementById('year-progress').style.width = `${data.elapsedPercent}%`;
+
+      const formatter = new Intl.DateTimeFormat('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' });
+      document.getElementById('today-label').textContent = `今日は ${formatter.format(data.now)}`;
+    }
+
+    function scatterIcons() {
+      const scatter = document.querySelector('.icon-scatter');
+      const now = new Date();
+      const currentMonth = now.getMonth() + 1;
+      const iconData = monthlyIcons.find((item) => item.month === currentMonth) || monthlyIcons[0];
+      const uri = createDataUriFromGrid(iconData.grid);
+
+      scatter.innerHTML = '';
+      const iconCount = 14;
+      for (let i = 0; i < iconCount; i++) {
+        const icon = document.createElement('div');
+        icon.className = 'pixel-icon';
+        const size = Math.random() * 50 + 50;
+        icon.style.setProperty('--size', `${size}px`);
+        icon.style.left = `${Math.random() * 100}%`;
+        icon.style.top = `${Math.random() * 100}%`;
+        icon.style.animationDelay = `${Math.random() * 6}s`;
+        icon.style.backgroundImage = `url(${uri})`;
+        scatter.appendChild(icon);
+      }
+    }
+
+    function init() {
+      renderCounters();
+      scatterIcons();
+      setInterval(renderCounters, 60000);
+      window.addEventListener('resize', () => {
+        // Re-distribute icons on resize for a fresh layout.
+        scatterIcons();
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
